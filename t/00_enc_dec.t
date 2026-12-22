@@ -44,7 +44,7 @@ my @tests = (
 # sides of the threshold, with every possible number of leftover bits.
 my @long_lengths = (1020..1030);
 
-plan tests => 3 * @tests + 2 * @long_lengths;
+plan tests => 3 * @tests + 3 * @long_lengths;
 
 sub hexify {
     my $s = $_[0];
@@ -70,6 +70,14 @@ for my $len (@long_lengths) {
     # value from short inputs.
     my $e = join '', map encode_base32($_), $d =~ /(.{1,5})/sg;
 
-    ok encode_base32($d) eq $e, "encode $len bytes";
+    my $got = encode_base32($d);
+
+    # Compare the whole string with ok, since is would print both very
+    # long strings on failure. Then repeat the check on just the end with
+    # is. This is redundant, but the end is where leftover bits are
+    # handled, so it gives a short and useful diagnostic.
+    ok $got eq $e, "encode $len bytes";
+    is substr($got, -8), substr($e, -8), "encode $len bytes (end)";
+
     ok decode_base32($e) eq $d, "decode $len bytes";
 }
