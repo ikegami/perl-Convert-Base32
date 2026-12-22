@@ -108,7 +108,7 @@ sub decode_base32_perl58($) {
 }
 
 
-if ($] lt '5.800000') {
+if ($] < 5.008) {
     require bytes;
     *encode_base32 = \&encode_base32_pre58;
     *decode_base32 = \&decode_base32_pre58;
