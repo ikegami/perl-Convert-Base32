@@ -34,7 +34,7 @@ my @tests = (
     [ aaaaaab  => 'bad padding' ],
 );
 
-plan tests => 2*@tests + 2*512;
+plan tests => 2*@tests + 2*512 + 128;
 
 for (@tests) {
     my ($e, $dlen) = @$_;
@@ -73,5 +73,17 @@ for my $o (0..511) {
 	lives_ok { encode_base32($c) } sprintf('encode U+%04X (ok)', $o);
     } else {
 	dies_ok { encode_base32($c) } sprintf('encode U+%04X (bad)', $o);
+    }
+}
+
+# How perl stores the string internally must not affect the result.
+SKIP: {
+    skip 'utf8::upgrade requires Perl 5.8', 128 if $] < 5.008;
+
+    for my $o (128..255) {
+	my $c = chr($o);
+	my $u = $c;
+	utf8::upgrade($u);
+	lives_and { is encode_base32($u), encode_base32($c) } sprintf('encode upgraded U+%04X', $o);
     }
 }
