@@ -6,12 +6,13 @@ use strict;
 use Carp     qw( );
 use Exporter qw( );
 
-use vars qw( $VERSION @ISA @EXPORT );
+use vars qw( $VERSION @ISA @EXPORT @EXPORT_OK );
 
 $VERSION = '0.06';
 
 push @ISA, 'Exporter';
-@EXPORT = qw( encode_base32 decode_base32 );
+@EXPORT    = qw( encode_base32 decode_base32 );
+@EXPORT_OK = qw( encode_base32_uc );
 
 
 my @syms = ( 'a'..'z', '2'..'7' );
@@ -118,6 +119,11 @@ if ($] lt '5.800000') {
 }
 
 
+sub encode_base32_uc($) {
+    return uc(encode_base32($_[0]));
+}
+
+
 1;
 __END__
 
@@ -145,7 +151,7 @@ See http://tools.ietf.org/html/draft-ietf-idn-race-03 for more details.
 =head1 FUNCTIONS
 
 Following functions are provided; like C<MIME::Base64>, they are in
-B<@EXPORT> array. See L<Exporter> for details.
+B<@EXPORT> array, except where noted. See L<Exporter> for details.
 
 =over 4 
 
@@ -153,6 +159,15 @@ B<@EXPORT> array. See L<Exporter> for details.
 
 Encode data by calling the encode_base32() function. This function
 takes a string of bytes to encode and returns the encoded base32 string.
+
+=item encode_base32_uc($str)
+
+Same as encode_base32(), but the encoded string is in upper case, as in
+RFC 4648. No padding is added.
+
+This function is not exported by default. You must request it:
+
+  use Convert::Base32 qw( encode_base32_uc );
 
 =item decode_base32($str)
 
