@@ -18,6 +18,20 @@ WriteMakefile(
 	: ( BUILD_REQUIRES => \%build_requires )
     ),
 
+    ( $ExtUtils::MakeMaker::VERSION lt '6.46'
+	? ()
+	: ( META_MERGE => {
+	    'meta-spec' => { version => 2 },
+	    resources   => {
+		repository => {
+		    type => 'git',
+		    url  => 'https://github.com/ikegami/perl-Convert-Base32.git',
+		    web  => 'https://github.com/ikegami/perl-Convert-Base32',
+		},
+	    },
+	} )
+    ),
+
     dist  => { COMPRESS => 'gzip -9f' },
     clean => { FILES => 'Convert-Base32-*' },
 );
