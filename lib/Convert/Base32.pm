@@ -42,7 +42,7 @@ sub encode_base32_pre58($) {
 	return join '', @bits2char{ $str =~ /.{1,5}/g };
     } else {
 	# Slower, but uses less memory
-	$str =~ s/(.{5})/$bits2char{$1}/sg;
+	$str =~ s/(.{1,5})/$bits2char{$1}/sg;
 	return $str;
     }
 }
@@ -58,7 +58,7 @@ sub encode_base32_perl58($) {
 	return join '', @bits2char{ unpack '(a5)*', $str };
     } else {
 	# Slower, but uses less memory
-	$str =~ s/(.{5})/$bits2char{$1}/sg;
+	$str =~ s/(.{1,5})/$bits2char{$1}/sg;
 	return $str;
     }
 }

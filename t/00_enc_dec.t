@@ -40,7 +40,11 @@ my @tests = (
     push @tests, [ $d, $e ];
 }
 
-plan tests => 3 * @tests;
+# Long inputs use a different code path, so check lengths on both
+# sides of the threshold, with every possible number of leftover bits.
+my @long_lengths = (1020..1030);
+
+plan tests => 3 * @tests + 2 * @long_lengths;
 
 sub hexify {
     my $s = $_[0];
@@ -57,4 +61,15 @@ for (@tests) {
     is        encode_base32($d),         $e,  "encode ".hexify($d);
     is hexify(decode_base32($e)), hexify($d), "decode $e";
     is hexify(decode_base32($E)), hexify($d), "decode $E";
+}
+
+for my $len (@long_lengths) {
+    my $d = substr(join('', map chr, 0..255) x 5, 0, $len);
+
+    # Every 5 bytes encode independently, so build the expected
+    # value from short inputs.
+    my $e = join '', map encode_base32($_), $d =~ /(.{1,5})/sg;
+
+    ok encode_base32($d) eq $e, "encode $len bytes";
+    ok decode_base32($e) eq $d, "decode $len bytes";
 }
